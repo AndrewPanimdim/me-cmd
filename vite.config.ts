@@ -6,7 +6,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     // GitHub Pages is served from /andrewpanimdim/; Vercel is served from /
-    base: env.BASE_PATH || '/',
+    base: env.BASE_PATH || '/andrewpanimdim',
 
     build: {
       rollupOptions: {
