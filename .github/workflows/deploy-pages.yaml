@@ -33,7 +33,7 @@ jobs:
       - name: Build frontend
         run: npm run build
         env:
-          BASE_PATH: /me-cmd/
+          BASE_PATH: /${{ github.event.repository.name }}/
           VITE_API_URL: ${{ vars.VITE_API_URL || 'https://andrewpanimdim.vercel.app' }}
 
       - uses: actions/upload-pages-artifact@v3
