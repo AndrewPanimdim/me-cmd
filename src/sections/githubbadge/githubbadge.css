@@ -1,0 +1,355 @@
+/* =========================
+
+   GITHUB BADGE (top right corner)
+
+   Slides in at the top of the page, slides away when you scroll down.
+
+   Built by githubbadge.ts
+
+   ========================= */
+
+#github-avatar {
+  width: 10%;
+  height: 10%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+
+
+.gh-badge {
+
+  font-size: clamp(0.72rem, 0.95vw, 0.95rem);
+
+  padding: clamp(0.2rem, 0.5vw, 0.45rem) clamp(0.45rem, 1vw, 0.8rem);
+
+  gap: clamp(0.25rem, 0.6vw, 0.5rem);
+
+  line-height: 1.2;
+
+  white-space: nowrap;
+
+
+  position: fixed;
+
+  top: 3%;
+
+  right: 4%;
+
+  z-index: 1001;
+
+  display: inline-flex;
+
+  align-items: center;
+
+
+  color: var(--gh-text-color, #fff);
+
+
+  text-decoration: none;
+
+  cursor: none;
+
+  -webkit-tap-highlight-color: transparent;
+
+  opacity: 1;
+
+  transform: translateX(0);
+
+  visibility: visible;
+
+  transition:
+
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+
+    opacity 0.4s ease,
+
+    visibility 0s linear 0s;
+
+  font-family: 'Barlow Condensed', sans-serif;
+}
+
+/* hidden state: pushed to the right and faded out */
+
+.gh-badge.is-hidden {
+
+  opacity: 0;
+
+  transform: translateX(-48px);
+
+  pointer-events: none;
+
+  visibility: hidden;
+
+  /* wait for the fade before switching visibility off */
+
+  transition:
+
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+
+    opacity 0.3s ease,
+
+    visibility 0s linear 0.5s;
+
+}
+
+/* GitHub icon: stays the same on hover */
+
+.gh-icon-box {
+
+  position: relative;
+
+  display: inline-block;
+
+  flex-shrink: 0;
+
+  width: 22px;
+
+  height: 22px;
+
+}
+
+.gh-github-icon {
+
+  position: absolute;
+
+  inset: 0;
+
+  display: block;
+
+  width: 100%;
+
+  height: 100%;
+
+  transform: scale(0.8);
+
+}
+
+/* "AndrewPanimdim/practiceportfolio"
+
+   hover: an underline draws itself from left to right */
+
+.gh-name {
+
+  padding-bottom: 3px;
+
+  font-size: clamp(0.7rem, 1.2vw, 0.87rem);
+
+  font-weight: 600;
+
+  letter-spacing: 0.01em;
+
+  line-height: 1;
+
+  white-space: nowrap;
+
+  color: inherit;
+
+
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+
+  transition: background-size 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+}
+
+.gh-badge:hover .gh-name {
+
+  background-size: 100% 1px;
+  
+
+}
+
+/* star + live count, in grey */
+
+.gh-stars {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 5px;
+
+  color: #8b8b8b;
+
+  font-size: 0.85rem;
+
+  font-weight: 600;
+
+  line-height: 1;
+
+  transition: color 0.3s ease;
+
+}
+
+.gh-star-count {
+
+  font-variant-numeric: tabular-nums;
+
+  min-width: 1ch;
+
+}
+
+/* the star and the little stars that blink around it */
+
+.gh-star-wrap {
+
+  position: relative;
+
+  display: inline-block;
+
+  flex-shrink: 0;
+
+  width: 12px;
+
+  height: 12px;
+
+}
+
+.gh-stars-glyph {
+
+  position: absolute;
+
+  inset: 0;
+
+  display: block;
+
+  width: 100%;
+
+  height: 100%;
+
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+}
+
+/* hover: the star turns two-tone yellow (light left, orange right) and the count brightens */
+
+.gh-badge:hover .gh-stars {
+
+  color: inherit;
+
+}
+
+.gh-badge:hover .gh-stars-glyph {
+
+  fill: url(#gh-star-split);
+
+  transform: scale(1.2);
+
+}
+
+/* little stars: invisible until hover, then they blink one after another */
+
+.gh-spark {
+
+  position: absolute;
+
+  width: 8px;
+
+  height: 8px;
+
+  opacity: 0;
+
+  pointer-events: none;
+
+}
+
+.gh-spark.s1 { top: -8px;    left: -5px;  fill: #ffee90; }
+
+.gh-spark.s2 { top: -9px;    right: -4px; fill: #ffa21f; width: 7px; height: 7px; }
+
+.gh-spark.s3 { bottom: -8px; right: -5px; fill: #ffd92f; width: 7px; height: 7px; }
+
+.gh-spark.s4 { bottom: -4px; left: -9px;  fill: #ffee90; width: 6px; height: 6px; }
+
+.gh-badge:hover .gh-spark {
+
+  animation: gh-blink 0.9s ease-in-out infinite;
+
+}
+
+.gh-badge:hover .gh-spark.s2 { animation-delay: 0.25s; }
+
+.gh-badge:hover .gh-spark.s3 { animation-delay: 0.5s; }
+
+.gh-badge:hover .gh-spark.s4 { animation-delay: 0.7s; }
+
+@keyframes gh-blink {
+
+  0%,
+
+  100% {
+
+    opacity: 0;
+
+    transform: scale(0.2);
+
+  }
+
+  50% {
+
+    opacity: 1;
+
+    transform: scale(1);
+
+  }
+
+}
+
+.gh-badge:focus-visible {
+
+  outline: 2px solid #ffdf38;
+
+  outline-offset: 6px;
+
+  border-radius: 8px;
+
+}
+
+/* very small screens: slightly smaller text, then drop the name */
+
+@media (max-width: 480px) {
+
+  .gh-name {
+
+    font-size: 0.85rem;
+
+  }
+
+}
+
+@media (max-width: 360px) {
+
+  .gh-name {
+
+    display: none;
+
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .gh-badge,
+
+  .gh-badge.is-hidden {
+
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+
+    transform: none;
+
+    
+
+  }
+
+  .gh-badge:hover .gh-spark {
+
+    animation: none;
+
+    opacity: 1;
+
+  }
+
+}
+
+
+

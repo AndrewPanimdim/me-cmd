@@ -1,5 +1,6 @@
 
 import { cursertrack } from 'andrewpanimdim'
+import './cursortrack.css'
 
 export function initCurserTrack() {
   const dot = document.createElement('div')

@@ -1,4 +1,4 @@
-import '../css/topnav.css'
+import '../css/nav.css'
 
 interface NavSection {
   label: string

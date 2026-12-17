@@ -1,4 +1,4 @@
-import { fetchJson } from '../api.ts'
+import { fetchJson } from '../../api.ts'
 
 const sleep = (ms: number, signal?: AbortSignal): Promise<void> =>
   new Promise((resolve, reject) => {

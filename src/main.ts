@@ -1,20 +1,20 @@
 
 import './global.css'
-import './css/home.css'
+import './sections/hero/css/hero.css'
 import './sections/terminal/terminal.css'
-import './css/images.css'
+
 
 
 import { initTerminal } from './sections/terminal/terminal.ts'
 
 
-import { setupAboutMe } from './sections/aboutme.ts'
-import { setupHello } from './sections/hello.ts'
+import { setupAboutMe } from './sections/hero/aboutme.ts'
+import { setupHello } from './sections/hero/hello.ts'
 
 
-import { initCurserTrack } from './sections/cursortrack.ts'
+import { initCurserTrack } from './sections/cursortrack/cursortrack.ts'
 //import { initTopNav } from './sections/topnav'
-import { initGithubBadge } from './sections/githubbadge.ts'
+import { initGithubBadge } from './sections/githubbadge/githubbadge.ts'
 import { initScrollDelay } from './sections/scrolldelay.ts'
 
 
@@ -36,10 +36,13 @@ if (!app) {
 app.innerHTML = `
   <main>
 
+
+    
     <div id="hello">hello world</div>
 
     <div id="aboutme"></div>
-  
+
+    
 
   </main>
 `

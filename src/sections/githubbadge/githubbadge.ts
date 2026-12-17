@@ -1,4 +1,5 @@
 
+import './githubbadge.css'
 const GITHUB_USER = 'AndrewPanimdim'
 const GITHUB_REPO = 'andrewpanimdim'
 
