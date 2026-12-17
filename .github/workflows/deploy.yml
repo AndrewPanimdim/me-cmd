@@ -36,7 +36,7 @@ jobs:
 
       - run: npm run build
         env:
-          BASE_PATH: /andrewpanimdim/
+          BASE_PATH: /me-cmd/
           VITE_API_URL: ${{ vars.VITE_API_URL || 'https://andrewpanimdim.vercel.app' }}
 
       - uses: actions/upload-pages-artifact@v3

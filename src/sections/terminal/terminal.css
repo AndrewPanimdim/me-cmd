@@ -301,6 +301,7 @@
   #portfolio-terminal {
     width: calc(100vw - 20px);
     height: 320px;
+    display: none;
   }
 
   #portfolio-terminal.expanded {
@@ -309,10 +310,12 @@
 
     width: calc(100vw - 16px);
     height: calc(100dvh - 16px);
+    display: none;
   }
 
   .terminal-launcher {
     top: 16px;
+    display: none;
   }
 }
 
