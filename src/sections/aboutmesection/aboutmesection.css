@@ -1,0 +1,26 @@
+#aboutmesection{
+    position: absolute;
+    top: 100vh;
+    background-color: white;
+    color: black;
+    width: 100vw;
+    height: 100vh;
+    
+    
+
+
+    animation: growout linear;
+    animation-timeline:view();
+    animation-range: entry 0% cover 55%;
+    
+}
+
+
+
+
+
+@keyframes growout {
+    from { scale: 0.1;}
+    to{ scale: 1;}
+
+}
