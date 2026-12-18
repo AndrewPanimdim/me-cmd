@@ -1,20 +1,24 @@
 
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 
-export default defineConfig({
-    base: '/me-cmd/',
+export default defineConfig(({ mode }) => {
+    const env = loadEnv(mode, '.', '')
 
-    build: {
-        outDir: 'dist',
-        emptyOutDir: true,
-    },
+    return {
+        base: env.BASE_PATH || '/',
 
-    server: {
-        proxy: {
-            '/api': {
-                target: 'http://127.0.0.1:8000',
-                changeOrigin: true,
+        build: {
+            outDir: 'dist',
+            emptyOutDir: true,
+        },
+
+        server: {
+            proxy: {
+                '/api': {
+                    target: 'http://127.0.0.1:8000',
+                    changeOrigin: true,
+                },
             },
         },
-    },
+    }
 })
