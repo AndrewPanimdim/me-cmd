@@ -1,16 +1,36 @@
+
 import './aboutmesection.css'
 
+import {createParallaxImage, initParallax } from '../parallax/parallax.ts'
+
 export function initAboutMeSection(): void {
+
   const root = document.querySelector<HTMLElement>('#aboutmesection')
+
   if (!root) throw new Error('Missing #aboutmesection element')
 
   root.innerHTML = `
-    <div>
+    <div class="aboutme-container">
 
-      <h2>About Me</h2>
-      
-      <p>Your bio here.</p>
-    
-      </div>
+      <h1>
+        Hello <br>
+        I'm Andrew
+      </h1>
+
+      ${createParallaxImage({
+        src: 'presentation-3.jpg',
+        alt: 'About me image',
+        className: 'aboutme-image',
+        speed: 0.55
+      })}
+
+      <p>
+        I am currently a second year BS Computer Science
+        major in Cybersecurity and Forensics student.
+      </p>
+
+    </div>
   `
+
+  initParallax(root)
 }

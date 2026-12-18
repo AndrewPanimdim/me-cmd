@@ -23,6 +23,7 @@ import { initScrollDelay } from './sections/scrolldelay.ts'
 
 import { initAboutMeSection } from './sections/aboutmesection/aboutmesection.ts'
 
+import {initFooter} from './sections/footer/footer.ts'
 
 
 
@@ -51,7 +52,9 @@ app.innerHTML = `
 
     <div id="aboutmesection"></div>
 
-    
+
+
+    <div id="footer"></div>    
 
   </main>
 `
@@ -74,6 +77,11 @@ initGithubBadge()
 
 initAboutMeSection()
 
+
+
+
+
+initFooter()
 
 // =========================
 // VITE HOT MODULE REPLACEMENT
