@@ -20,7 +20,7 @@ export function createParallaxImage({
   src,
   alt = '',
   className = '',
-  speed = 0.9,
+  speed = 0.55,
 }: ParallaxImageOptions): string {
   return `
     <div class="parallax ${className}" data-parallax data-speed="${speed}">
@@ -64,8 +64,8 @@ export function initParallax(root: ParentNode = document): void {
     return
   }
 
-  const LERP = 0.08
-  const THRESHOLD = 0.1
+  const LERP = 0.12
+  const THRESHOLD = 0.05
 
   let ticking = false
   let initialized = false
