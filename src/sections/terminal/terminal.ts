@@ -299,6 +299,10 @@ export function initTerminal(): () => void {
 
   document.body.append(terminal, launcher)
 
+  // Keep the terminal hidden until the initial 2-second delay ends.
+  terminal.classList.add('terminal-hidden')
+  let terminalReady = false
+
   // =====================================================
   // ELEMENT REFERENCES
   // The `!` tells TypeScript these elements definitely exist.
@@ -373,7 +377,7 @@ export function initTerminal(): () => void {
 
   // Mobile rule: visible only when the page is at the top.
   function syncMobile(): void {
-    const hide = window.scrollY > 5 // 5px tolerance
+    const hide = !terminalReady || window.scrollY > 5 // 5px tolerance
 
     terminal.classList.toggle('terminal-hidden', hide)
     launcher.hidden = true // no launcher on mobile
@@ -413,11 +417,14 @@ export function initTerminal(): () => void {
     resetPosition()
 
     if (mobileQuery.matches) {
+      terminal.addEventListener('click', handleTerminalClick)
       showMobileView()
       syncMobile()
     } else {
+      terminal.removeEventListener('click', handleTerminalClick)
       showDesktopView()
-      launcher.hidden = !terminal.classList.contains('terminal-hidden')
+      launcher.hidden =
+        !terminalReady || !terminal.classList.contains('terminal-hidden')
     }
   }
 
@@ -738,24 +745,12 @@ export function initTerminal(): () => void {
     input.focus()
   })
 
-  // =====================================================
-  // MOBILE CLICK-TO-SCROLL
-  // Scrolls down when the terminal is tapped on mobile only.
-  // =====================================================
-
+  // Mobile only: tapping the terminal smoothly scrolls one screen down.
   function handleTerminalClick(event: MouseEvent): void {
-    if (!mobileQuery.matches) return
+    if ((event.target as HTMLElement).closest('button')) return // keep buttons working
 
-    // Keep terminal controls functional.
-    if ((event.target as HTMLElement).closest('button')) return
-
-    window.scrollTo({
-      top: window.innerHeight * 1.2,
-      behavior: 'smooth'
-    })
+    window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })
   }
-
-  terminal.addEventListener('click', handleTerminalClick)
 
   closeButton.addEventListener('click', closeTerminal)
 
@@ -773,6 +768,12 @@ export function initTerminal(): () => void {
     // Mobile has its own rule, so skip the desktop logic.
     if (mobileQuery.matches) {
       syncMobile()
+      return
+    }
+
+    // Ignore desktop scroll behavior until the terminal is ready.
+    if (!terminalReady) {
+      lastScrollY = window.scrollY
       return
     }
 
@@ -964,25 +965,24 @@ export function initTerminal(): () => void {
   // Watch for switching between mobile and desktop.
   mobileQuery.addEventListener('change', handleBreakpoint)
 
-  // Mobile: show aboutme.txt and apply the scroll rule.
-  // Desktop: focus the input.
+  // Mobile: prepare the aboutme.txt view while keeping the terminal hidden.
   if (mobileQuery.matches) {
+    terminal.addEventListener('click', handleTerminalClick)
     showMobileView()
     syncMobile()
-  } else {
-    input.focus()
   }
 
-  // Retry focus shortly after load (desktop only).
+  // Reveal the terminal after the initial 2-second delay.
   const openTimeout = window.setTimeout(() => {
-    if (
-      !mobileQuery.matches &&
-      terminal.isConnected &&
-      !terminal.classList.contains('terminal-hidden')
-    ) {
+    terminalReady = true
+
+    if (mobileQuery.matches) {
+      syncMobile()
+    } else {
+      terminal.classList.remove('terminal-hidden')
       input.focus()
     }
-  }, 100)
+  }, 1000)
 
   // =====================================================
   // CLEANUP
