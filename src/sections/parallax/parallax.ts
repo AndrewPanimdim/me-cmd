@@ -22,7 +22,6 @@ export function createParallaxImage({
   className = '',
   speed = 0.15,
 }: ParallaxImageOptions): string {
-
   return `
     <div class="parallax ${className}" data-parallax data-speed="${speed}">
       <img
@@ -36,15 +35,11 @@ export function createParallaxImage({
 }
 
 export function initParallax(root: ParentNode = document): void {
-
   const elements = root.querySelectorAll<HTMLElement>('[data-parallax]')
 
   if (!elements.length) return
 
-  // Respect reduced motion preferences
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return
-  }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
   const LERP = 0.08
   const THRESHOLD = 0.1
@@ -52,7 +47,6 @@ export function initParallax(root: ParentNode = document): void {
   const items: ParallaxItem[] = []
 
   elements.forEach((container) => {
-
     const image = container.querySelector<HTMLImageElement>(
       '.parallax__image'
     )
@@ -74,25 +68,20 @@ export function initParallax(root: ParentNode = document): void {
   let initialized = false
 
   function updateTargets(): void {
-
     const viewportHeight = window.innerHeight
 
     items.forEach((item) => {
-
       const rect = item.container.getBoundingClientRect()
-
       const center = rect.top + rect.height / 2
 
       const displacement =
         (center - viewportHeight / 2) /
         ((viewportHeight + rect.height) / 2)
 
-      // Limit the movement range
       const progress = Math.max(-1, Math.min(1, displacement))
 
       item.target = -progress * rect.height * item.speed
 
-      // Set initial position without animating on page load
       if (!initialized) {
         item.current = item.target
         item.image.style.transform =
@@ -104,20 +93,15 @@ export function initParallax(root: ParentNode = document): void {
   }
 
   function animate(): void {
-
     let moving = false
 
     items.forEach((item) => {
-
       const difference = item.target - item.current
 
       if (Math.abs(difference) > THRESHOLD) {
-
         item.current += difference * LERP
         moving = true
-
       } else {
-
         item.current = item.target
       }
 
@@ -133,7 +117,6 @@ export function initParallax(root: ParentNode = document): void {
   }
 
   function requestUpdate(): void {
-
     updateTargets()
 
     if (ticking) return
@@ -145,6 +128,5 @@ export function initParallax(root: ParentNode = document): void {
   window.addEventListener('scroll', requestUpdate, { passive: true })
   window.addEventListener('resize', requestUpdate)
 
-  // Initial positioning
   updateTargets()
 }
