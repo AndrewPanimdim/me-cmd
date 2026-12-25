@@ -738,13 +738,24 @@ export function initTerminal(): () => void {
     input.focus()
   })
 
-  // Mobile: tapping the terminal smoothly scrolls one screen down.
-  terminal.addEventListener('click', (event) => {
-    if (!mobileQuery.matches) return
-    if ((event.target as HTMLElement).closest('button')) return // keep × working
+  // =====================================================
+  // MOBILE CLICK-TO-SCROLL
+  // Scrolls down when the terminal is tapped on mobile only.
+  // =====================================================
 
-    window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })
-  })
+  function handleTerminalClick(event: MouseEvent): void {
+    if (!mobileQuery.matches) return
+
+    // Keep terminal controls functional.
+    if ((event.target as HTMLElement).closest('button')) return
+
+    window.scrollTo({
+      top: window.innerHeight,
+      behavior: 'smooth'
+    })
+  }
+
+  terminal.addEventListener('click', handleTerminalClick)
 
   closeButton.addEventListener('click', closeTerminal)
 
@@ -984,61 +995,9 @@ export function initTerminal(): () => void {
     window.removeEventListener('resize', handleResize)
     window.removeEventListener('scroll', handleScroll)
     mobileQuery.removeEventListener('change', handleBreakpoint)
+    terminal.removeEventListener('click', handleTerminalClick)
 
     terminal.remove()
     launcher.remove()
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
