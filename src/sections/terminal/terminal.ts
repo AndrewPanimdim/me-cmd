@@ -738,6 +738,14 @@ export function initTerminal(): () => void {
     input.focus()
   })
 
+  // Mobile: tapping the terminal smoothly scrolls one screen down.
+  terminal.addEventListener('click', (event) => {
+    if (!mobileQuery.matches) return
+    if ((event.target as HTMLElement).closest('button')) return // keep × working
+
+    window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })
+  })
+
   closeButton.addEventListener('click', closeTerminal)
 
   launcher.addEventListener('click', openTerminal)
@@ -981,3 +989,56 @@ export function initTerminal(): () => void {
     launcher.remove()
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
