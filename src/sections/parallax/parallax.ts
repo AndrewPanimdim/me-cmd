@@ -8,6 +8,14 @@ interface ParallaxImageOptions {
   speed?: number
 }
 
+interface ParallaxItem {
+  container: HTMLElement
+  image: HTMLImageElement
+  speed: number
+  current: number
+  target: number
+}
+
 export function createParallaxImage({
   src,
   alt = '',
@@ -38,25 +46,41 @@ export function initParallax(root: ParentNode = document): void {
     return
   }
 
-  let ticking = false
+  const LERP = 0.08
+  const THRESHOLD = 0.1
 
-  function updateParallax(): void {
+  const items: ParallaxItem[] = []
+
+  elements.forEach((container) => {
+
+    const image = container.querySelector<HTMLImageElement>(
+      '.parallax__image'
+    )
+
+    if (!image) return
+
+    items.push({
+      container,
+      image,
+      speed: Number(container.dataset.speed) || 0.15,
+      current: 0,
+      target: 0,
+    })
+  })
+
+  if (!items.length) return
+
+  let ticking = false
+  let initialized = false
+
+  function updateTargets(): void {
 
     const viewportHeight = window.innerHeight
 
-    elements.forEach((container) => {
+    items.forEach((item) => {
 
-      const image = container.querySelector<HTMLImageElement>(
-        '.parallax__image'
-      )
+      const rect = item.container.getBoundingClientRect()
 
-      if (!image) return
-
-      const rect = container.getBoundingClientRect()
-
-      const speed = Number(container.dataset.speed) || 0.15
-
-      // Calculate the container's position relative to the viewport
       const center = rect.top + rect.height / 2
 
       const displacement =
@@ -66,25 +90,61 @@ export function initParallax(root: ParentNode = document): void {
       // Limit the movement range
       const progress = Math.max(-1, Math.min(1, displacement))
 
-      const movement = -progress * rect.height * speed
+      item.target = -progress * rect.height * item.speed
 
-      image.style.transform = `translate3d(0, ${movement}px, 0)`
+      // Set initial position without animating on page load
+      if (!initialized) {
+        item.current = item.target
+        item.image.style.transform =
+          `translate3d(0, ${item.current}px, 0)`
+      }
     })
 
-    ticking = false
+    initialized = true
+  }
+
+  function animate(): void {
+
+    let moving = false
+
+    items.forEach((item) => {
+
+      const difference = item.target - item.current
+
+      if (Math.abs(difference) > THRESHOLD) {
+
+        item.current += difference * LERP
+        moving = true
+
+      } else {
+
+        item.current = item.target
+      }
+
+      item.image.style.transform =
+        `translate3d(0, ${item.current}px, 0)`
+    })
+
+    if (moving) {
+      requestAnimationFrame(animate)
+    } else {
+      ticking = false
+    }
   }
 
   function requestUpdate(): void {
 
+    updateTargets()
+
     if (ticking) return
 
     ticking = true
-    requestAnimationFrame(updateParallax)
+    requestAnimationFrame(animate)
   }
 
   window.addEventListener('scroll', requestUpdate, { passive: true })
   window.addEventListener('resize', requestUpdate)
 
   // Initial positioning
-  updateParallax()
+  updateTargets()
 }
