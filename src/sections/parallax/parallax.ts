@@ -64,8 +64,8 @@ export function initParallax(root: ParentNode = document): void {
     return
   }
 
-  const LERP = 0.12
-  const THRESHOLD = 0.05
+  const LERP = 0.6
+  const THRESHOLD = 0.1
 
   let ticking = false
   let initialized = false

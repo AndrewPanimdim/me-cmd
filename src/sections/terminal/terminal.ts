@@ -750,7 +750,7 @@ export function initTerminal(): () => void {
     if ((event.target as HTMLElement).closest('button')) return
 
     window.scrollTo({
-      top: window.innerHeight,
+      top: window.innerHeight * 1.2,
       behavior: 'smooth'
     })
   }
