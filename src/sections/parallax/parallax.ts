@@ -20,7 +20,7 @@ export function createParallaxImage({
   src,
   alt = '',
   className = '',
-  speed = 0.15,
+  speed = 0.10,
 }: ParallaxImageOptions): string {
   return `
     <div class="parallax ${className}" data-parallax data-speed="${speed}">
