@@ -33,58 +33,69 @@ export function initParallax(root: ParentNode = document): void {
 
   if (!elements.length) return
 
-  // Respect reduced motion preferences
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     return
   }
 
-  let ticking = false
+  const images = Array.from(elements).map((container) => ({
+    container,
+    image: container.querySelector<HTMLImageElement>('.parallax__image'),
+    current: 0,
+    target: 0,
+    speed: Number(container.dataset.speed) || 0.15,
+  })).filter(item => item.image !== null)
+
+  const LERP = 0.08
+  let animationFrame = 0
 
   function updateParallax(): void {
 
     const viewportHeight = window.innerHeight
+    let needsUpdate = false
 
-    elements.forEach((container) => {
-
-      const image = container.querySelector<HTMLImageElement>(
-        '.parallax__image'
-      )
+    images.forEach(({ container, image, speed, current }, index) => {
 
       if (!image) return
 
       const rect = container.getBoundingClientRect()
 
-      const speed = Number(container.dataset.speed) || 0.15
-
-      // Calculate the container's position relative to the viewport
       const center = rect.top + rect.height / 2
 
       const displacement =
         (center - viewportHeight / 2) /
         ((viewportHeight + rect.height) / 2)
 
-      // Limit the movement range
       const progress = Math.max(-1, Math.min(1, displacement))
 
-      const movement = -progress * rect.height * speed
+      const target = -progress * rect.height * speed
 
-      image.style.transform = `translate3d(0, ${movement}px, 0)`
+      const item = images[index]
+
+      item.target = target
+      item.current += (target - item.current) * LERP
+
+      image.style.transform = `translate3d(0, ${item.current}px, 0)`
+
+      if (Math.abs(item.target - item.current) > 0.1) {
+        needsUpdate = true
+      }
     })
 
-    ticking = false
+    if (needsUpdate) {
+      animationFrame = requestAnimationFrame(updateParallax)
+    } else {
+      animationFrame = 0
+    }
   }
 
   function requestUpdate(): void {
+    if (animationFrame) return
 
-    if (ticking) return
-
-    ticking = true
-    requestAnimationFrame(updateParallax)
+    animationFrame = requestAnimationFrame(updateParallax)
   }
 
   window.addEventListener('scroll', requestUpdate, { passive: true })
   window.addEventListener('resize', requestUpdate)
 
-  // Initial positioning
   updateParallax()
 }

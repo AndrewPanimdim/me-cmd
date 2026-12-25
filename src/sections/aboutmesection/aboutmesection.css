@@ -26,9 +26,8 @@
     position: absolute;
     left: 10vw;
     text-align: left;
-    font-size: clamp(3rem, 4.5vw, 10.7rem);
+    font-size: clamp(2.1rem, 4.5vw, 10.7rem);
     z-index: 3;
-
 }
 
 #aboutmesection p{
@@ -82,5 +81,20 @@
 
   #aboutmesection h1{
     left: 3vw;
+    top: 35vh;
   }
+
+  #aboutmesection p{
+      position: relative;
+      top: 10vh;
+
+
+  }
+
+  .aboutme-image {
+    
+    border-radius: 35px;
+
+  }
+
 }
