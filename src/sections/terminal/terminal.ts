@@ -417,11 +417,9 @@ export function initTerminal(): () => void {
     resetPosition()
 
     if (mobileQuery.matches) {
-      terminal.addEventListener('click', handleTerminalClick)
       showMobileView()
       syncMobile()
     } else {
-      terminal.removeEventListener('click', handleTerminalClick)
       showDesktopView()
       launcher.hidden =
         !terminalReady || !terminal.classList.contains('terminal-hidden')
@@ -745,13 +743,6 @@ export function initTerminal(): () => void {
     input.focus()
   })
 
-  // Mobile only: tapping the terminal smoothly scrolls one screen down.
-  function handleTerminalClick(event: MouseEvent): void {
-    if ((event.target as HTMLElement).closest('button')) return // keep buttons working
-
-    window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })
-  }
-
   closeButton.addEventListener('click', closeTerminal)
 
   launcher.addEventListener('click', openTerminal)
@@ -967,7 +958,6 @@ export function initTerminal(): () => void {
 
   // Mobile: prepare the aboutme.txt view while keeping the terminal hidden.
   if (mobileQuery.matches) {
-    terminal.addEventListener('click', handleTerminalClick)
     showMobileView()
     syncMobile()
   }
@@ -982,7 +972,7 @@ export function initTerminal(): () => void {
       terminal.classList.remove('terminal-hidden')
       input.focus()
     }
-  }, 3000)
+  }, 2000)
 
   // =====================================================
   // CLEANUP
@@ -995,7 +985,6 @@ export function initTerminal(): () => void {
     window.removeEventListener('resize', handleResize)
     window.removeEventListener('scroll', handleScroll)
     mobileQuery.removeEventListener('change', handleBreakpoint)
-    terminal.removeEventListener('click', handleTerminalClick)
 
     terminal.remove()
     launcher.remove()

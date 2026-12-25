@@ -27,7 +27,7 @@ const FALLBACK_LINES = [
 const SHOW_AT_MS = 1000 // Initial delay when entering view
 const SLIDE_IN_MS = 800
 const SLIDE_OUT_MS = 600
-const HOLD_MS = 1500
+const HOLD_MS = 2000
 const SHOW_WHEN_VISIBLE = 0.2
 const BOTTOM_MARGIN = '30%'
 

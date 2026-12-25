@@ -64,10 +64,10 @@
 
 #aboutme {
   position: absolute;
-  top: 43vh;
+  top: 45vh;
   left: clamp(20px, 2vw, 140px);
   right: clamp(20px, 9vw, 140px);
-  font-size: clamp(1rem, 0.7vw, 1.8rem);
+  font-size: clamp(0.9rem, 0.7vw, 1.8rem);
   color: #767575;
   animation: slidetotop 1s ease-in-out;
 }
@@ -124,7 +124,7 @@
 
 @media (max-width: 900px) {
   #hello {
-    top: 15svh;
+    top: 9svh;
     left: 20px;
     right: 20px;
     width: auto;
@@ -133,14 +133,17 @@
   }
 
   #aboutme {
-    top: 23svh;
+    top: 16svh;
     left: 20px;
     right: 20px;
     width: auto;
     text-align: center;
-    font-size: clamp(1rem, 3.8vw, 1.4rem);
+    font-size: clamp(0.5rem, 3vw, 1.4rem);
   }
 
   
 
 }
+
+
+
