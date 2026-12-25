@@ -133,11 +133,14 @@
   }
 
   #aboutme {
-    top: 33svh;
+    top: 23svh;
     left: 20px;
     right: 20px;
     width: auto;
     text-align: center;
     font-size: clamp(1rem, 3.8vw, 1.4rem);
   }
+
+  
+
 }

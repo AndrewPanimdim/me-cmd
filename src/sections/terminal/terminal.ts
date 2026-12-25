@@ -1,21 +1,30 @@
+// =====================================================
+// TYPES
+// Describe the two kinds of items in the virtual file system.
+// =====================================================
 
+// A file holds text.
 type FileNode = {
   type: 'file'
   content: string
 }
 
+// A directory holds other files or directories, looked up by name.
 type DirectoryNode = {
   type: 'directory'
   children: Record<string, FSNode>
 }
 
+// Any item in the file system is one of the two above.
 type FSNode = FileNode | DirectoryNode
 
+// Shortcut for creating a file node.
 const file = (content: string): FileNode => ({
   type: 'file',
   content
 })
 
+// Shortcut for creating a directory node.
 const directory = (children: Record<string, FSNode>): DirectoryNode => ({
   type: 'directory',
   children
@@ -23,6 +32,7 @@ const directory = (children: Record<string, FSNode>): DirectoryNode => ({
 
 // =====================================================
 // VIRTUAL FILE SYSTEM
+// The fake folders and files that `ls`, `cd` and `cat` work with.
 // =====================================================
 
 const FILE_SYSTEM: DirectoryNode = directory({
@@ -30,8 +40,9 @@ const FILE_SYSTEM: DirectoryNode = directory({
     andrew: directory({
       'aboutme.txt': file(
         'Hello, I am Andrew Panimdim.\n' +
-        'A Computer Science student at National University - Asia Pacific College.\n' +
-        'I enjoy building and learning about software.'
+        'Currently a second year Computer Science Student at National University - Asia Pacific College.\n' +
+        'I enjoy building and learning about softwares.\n' +
+        'I also enjoy playing basketball'
       ),
 
       'skills.txt': file(
@@ -46,7 +57,6 @@ const FILE_SYSTEM: DirectoryNode = directory({
         '- Cybersecurity\n' +
         '- Artificial Intelligence\n' +
         '- Web Development '
-        
       ),
 
       'contact.txt': file(
@@ -65,10 +75,8 @@ const FILE_SYSTEM: DirectoryNode = directory({
         'nroute.txt': file(
           'NRoute\n\n' +
           'A data structures and algorithms project that uses 3 algorithm to find the best path to a sequence of stops, mainly focusing on the application of pathfinding algorithms\n' +
-          
           '\nStack:  Backend: Python (Flask, Flask-CORS) Frontend: HTML, CSS, JavaScript (Leaflet.js for maps) Routing/Geocoding: OSRM (router.project-osrm.org), Nominatim (OpenStreetMap) Deployment: Render (render.yaml) \n' +
           '\nRepository: AndrewPanimdim/nroute'
-
         ),
 
         'asl-reader.txt': file(
@@ -76,7 +84,6 @@ const FILE_SYSTEM: DirectoryNode = directory({
           'A little experiment sign language recognition project that uses hand landmarks.\n' +
           '\nStack: Python and Machine Learning.' +
           '\nRepository: AndrewPanimdim/mini-ASL-reader-ML-'
-
         ),
 
         'Chat-Cache.txt': file(
@@ -84,20 +91,21 @@ const FILE_SYSTEM: DirectoryNode = directory({
           'A little experiment inspired from omegle.\n' +
           '\nStack: JavaScript, CSS/HTML.' +
           '\nRepository: AndrewPanimdim/chat-cache'
-
         )
-
       })
     })
   })
 })
 
+// The folder the terminal starts in (also what `~` means).
 const START_PATH = ['home', 'andrew']
 
 // =====================================================
 // FILE SYSTEM HELPERS
+// Paths are arrays, e.g. /home/andrew -> ['home', 'andrew']
 // =====================================================
 
+// Walks down from the root and returns the directory at `path`.
 function getDirectory(
   path: string[],
   root: DirectoryNode = FILE_SYSTEM
@@ -107,6 +115,7 @@ function getDirectory(
   for (const part of path) {
     const next = current.children[part]
 
+    // Stop if the name doesn't exist or is a file.
     if (!next || next.type !== 'directory') {
       return undefined
     }
@@ -117,14 +126,17 @@ function getDirectory(
   return current
 }
 
+// Turns a typed path (used by `cd` and `ls`) into a directory path array.
 function resolvePath(
   currentPath: string[],
   target: string
 ): string[] | undefined {
+  // No argument or `~` goes home.
   if (!target || target === '~') {
     return [...START_PATH]
   }
 
+  // A leading `/` starts from the root, otherwise from the current folder.
   const startingPath = target.startsWith('/')
     ? []
     : [...currentPath]
@@ -133,14 +145,17 @@ function resolvePath(
   const resolved = [...startingPath]
 
   for (const part of parts) {
+    // Skip empty pieces and `.` (current folder).
     if (!part || part === '.') continue
 
+    // `~` jumps back to home.
     if (part === '~') {
       resolved.length = 0
       resolved.push(...START_PATH)
       continue
     }
 
+    // `..` goes up one level.
     if (part === '..') {
       resolved.pop()
       continue
@@ -149,9 +164,11 @@ function resolvePath(
     resolved.push(part)
   }
 
+  // Only return the path if it really is a directory.
   return getDirectory(resolved) ? resolved : undefined
 }
 
+// Finds the item (file or directory) that `cat` was asked to read.
 function resolveFile(
   currentPath: string[],
   target: string
@@ -164,6 +181,7 @@ function resolveFile(
 
   const resolved: string[] = []
 
+  // Same `.`, `..` and `~` handling as resolvePath.
   for (const part of parts) {
     if (!part || part === '.') continue
 
@@ -181,6 +199,7 @@ function resolveFile(
     resolved.push(part)
   }
 
+  // The last piece is the item name; the rest is its parent folder.
   const name = resolved.pop()
 
   if (!name) return undefined
@@ -190,10 +209,12 @@ function resolveFile(
   return parent?.children[name]
 }
 
+// Type guard: tells TypeScript the node is a file.
 function isFile(node: FSNode | undefined): node is FileNode {
   return node?.type === 'file'
 }
 
+// Builds the text shown before the input, e.g. andrew@portfolio:home/andrew$
 function getPrompt(path: string[]): string {
   const location = path.join('/') || '/'
   return `andrew@portfolio:${location}$`
@@ -201,23 +222,27 @@ function getPrompt(path: string[]): string {
 
 // =====================================================
 // TERMINAL
+// Creates the terminal and returns a cleanup function.
 // =====================================================
 
 export function initTerminal(): () => void {
   const existing = document.querySelector('#portfolio-terminal')
 
+  // Don't create a second terminal.
   if (existing) return () => {}
 
+  // ----- State -----
   let currentPath = [...START_PATH]
-  let history: string[] = []
-  let historyIndex = 0
+  let history: string[] = [] // commands typed so far
+  let historyIndex = 0 // position when using the arrow keys
 
-  let expanded = false
-  let dragging = false
+  let expanded = false // is it maximized?
+  let dragging = false // is it being dragged right now?
 
   // Tracks whether the terminal has ever been dragged.
   let hasBeenDragged = false
 
+  // Size and position before maximizing, used to restore.
   let previousBounds: {
     left: number
     top: number
@@ -225,6 +250,7 @@ export function initTerminal(): () => void {
     height: number
   } | null = null
 
+  // ----- Terminal markup -----
   const terminal = document.createElement('section')
   terminal.id = 'portfolio-terminal'
 
@@ -260,6 +286,7 @@ export function initTerminal(): () => void {
 
   // =====================================================
   // TERMINAL LAUNCHER
+  // Desktop button that reopens a closed terminal.
   // =====================================================
 
   const launcher = document.createElement('button')
@@ -274,6 +301,7 @@ export function initTerminal(): () => void {
 
   // =====================================================
   // ELEMENT REFERENCES
+  // The `!` tells TypeScript these elements definitely exist.
   // =====================================================
 
   const header = terminal.querySelector<HTMLElement>('.terminal-header')!
@@ -296,23 +324,100 @@ export function initTerminal(): () => void {
   // OUTPUT AND PROMPT
   // =====================================================
 
+  // Adds one line to the terminal and scrolls to the bottom.
   function print(content: string, className = ''): void {
     const line = document.createElement('div')
 
     line.className = `terminal-line ${className}`
-    line.textContent = content
+    line.textContent = content // textContent never runs typed HTML
 
     output.appendChild(line)
     body.scrollTop = body.scrollHeight
   }
 
+  // Prints an entered command: green prompt, white command text.
+  function printCommand(command: string, path: string[] = currentPath): void {
+    const line = document.createElement('div')
+    line.className = 'terminal-line terminal-command'
+
+    const promptText = document.createElement('span')
+    promptText.className = 'terminal-prompt' // reuses the green CSS color
+    promptText.textContent = getPrompt(path)
+
+    line.append(promptText, ` ${command}`)
+    output.appendChild(line)
+    body.scrollTop = body.scrollHeight
+  }
+
+  // Updates the prompt and header title to the current folder.
   function updatePrompt(): void {
-    prompt.textContent = getPrompt(currentPath)
+    // Mobile always shows the home folder.
+    const path = mobileQuery.matches ? START_PATH : currentPath
+
+    prompt.textContent = getPrompt(path)
 
     const title = header.querySelector('.terminal-title span:last-child')
 
     if (title) {
-      title.textContent = `andrew@portfolio: ${currentPath.join('/')}`
+      title.textContent = `andrew@portfolio: ${path.join('/')}`
+    }
+  }
+
+  // =====================================================
+  // MOBILE / TABLET
+  // Keep 1024px in sync with the CSS media query.
+  // =====================================================
+
+  // `matches` is true when the screen is 1024px wide or less.
+  const mobileQuery = window.matchMedia('(max-width: 1024px)')
+
+  // Mobile rule: visible only when the page is at the top.
+  function syncMobile(): void {
+    const hide = window.scrollY > 5 // 5px tolerance
+
+    terminal.classList.toggle('terminal-hidden', hide)
+    launcher.hidden = true // no launcher on mobile
+
+    // Removing focus closes the on-screen keyboard.
+    if (hide) input.blur()
+  }
+
+  // Desktop lines are saved here while the mobile view is showing.
+  let desktopLines: ChildNode[] = []
+
+  // Mobile view: only `cat aboutme.txt`, with the prompt below it.
+  function showMobileView(): void {
+    desktopLines = Array.from(output.childNodes) // save the desktop session
+    output.replaceChildren() // empty the screen
+
+    input.value = ''
+    input.readOnly = true // no typing or on-screen keyboard
+    updatePrompt()
+
+    printCommand('cat aboutme.txt', START_PATH)
+
+    const about = resolveFile(START_PATH, 'aboutme.txt')
+    if (isFile(about)) print(about.content)
+  }
+
+  // Desktop view: bring the saved session back.
+  function showDesktopView(): void {
+    output.replaceChildren(...desktopLines)
+    input.readOnly = false
+    updatePrompt()
+  }
+
+  // Runs when the screen crosses 1024px (resize or rotation).
+  function handleBreakpoint(): void {
+    dragging = false
+    resetPosition()
+
+    if (mobileQuery.matches) {
+      showMobileView()
+      syncMobile()
+    } else {
+      showDesktopView()
+      launcher.hidden = !terminal.classList.contains('terminal-hidden')
     }
   }
 
@@ -320,12 +425,14 @@ export function initTerminal(): () => void {
   // WINDOW POSITION AND STATE
   // =====================================================
 
+  // Un-maximizes and puts the terminal back in its default spot.
   function resetPosition(): void {
     terminal.classList.remove('expanded')
 
     expanded = false
     previousBounds = null
 
+    // Desktop position (inline styles override the CSS).
     terminal.style.left = '75%'
     terminal.style.top = '20%'
     terminal.style.right = 'auto'
@@ -335,10 +442,18 @@ export function initTerminal(): () => void {
     terminal.style.transform = 'translateX(-50%)'
 
     expandButton.textContent = '□'
-    expandButton.setAttribute('aria-label', 'Mximize')
+    expandButton.setAttribute('aria-label', 'Maximize')
     expandButton.title = 'Maximize'
+
+    // Mobile: clear the inline styles so the CSS centers it at 50vh.
+    if (mobileQuery.matches) {
+      terminal.style.left = ''
+      terminal.style.top = ''
+      terminal.style.transform = ''
+    }
   }
 
+  // Shows the terminal (from the launcher).
   function openTerminal(): void {
     resetPosition()
 
@@ -348,6 +463,7 @@ export function initTerminal(): () => void {
     input.focus()
   }
 
+  // Hides the terminal and shows the launcher (CSS hides it on mobile).
   function closeTerminal(): void {
     dragging = false
 
@@ -366,11 +482,14 @@ export function initTerminal(): () => void {
 
     if (!command) return
 
+    // Save to history.
     history.push(command)
     historyIndex = history.length
 
-    print(`${getPrompt(currentPath)} ${command}`, 'terminal-command')
+    // Echo what was typed.
+    printCommand(command)
 
+    // Split into the command name and its argument.
     const [name, ...args] = command.split(/\s+/)
     const argument = args.join(' ')
 
@@ -393,7 +512,7 @@ export function initTerminal(): () => void {
         break
 
       case 'whoami':
-        print('hello, i am Andrew')
+        print('Hello, I am Andrew Panimdim')
         break
 
       case 'pwd':
@@ -401,6 +520,7 @@ export function initTerminal(): () => void {
         break
 
       case 'ls': {
+        // List the given folder, or the current one.
         const target = argument
           ? resolvePath(currentPath, argument)
           : currentPath
@@ -424,6 +544,7 @@ export function initTerminal(): () => void {
           break
         }
 
+        // Folders get a trailing `/` and their own color.
         for (const [entryName, node] of entries) {
           print(
             node.type === 'directory'
@@ -477,7 +598,7 @@ export function initTerminal(): () => void {
       }
 
       case 'clear':
-        output.replaceChildren()
+        output.replaceChildren() // removes all lines
         break
 
       case 'history':
@@ -498,6 +619,7 @@ export function initTerminal(): () => void {
         closeTerminal()
         break
 
+      // Anything else is not a known command.
       default:
         print(
           `Permission denied: '${name}'.`,
@@ -510,8 +632,11 @@ export function initTerminal(): () => void {
   // INPUT
   // =====================================================
 
+  // Pressing Enter submits the form and runs the command.
   form.addEventListener('submit', (event) => {
-    event.preventDefault()
+    event.preventDefault() // don't reload the page
+
+    if (mobileQuery.matches) return // no commands on mobile
 
     const command = input.value
 
@@ -520,12 +645,16 @@ export function initTerminal(): () => void {
     execute(command)
     updatePrompt()
 
+    // Keep typing unless the command closed the terminal.
     if (!terminal.classList.contains('terminal-hidden')) {
       input.focus()
     }
   })
 
+  // Up/Down arrows browse the command history.
   input.addEventListener('keydown', (event) => {
+    if (mobileQuery.matches) return // no history on mobile
+
     if (event.key === 'ArrowUp') {
       event.preventDefault()
 
@@ -542,6 +671,7 @@ export function initTerminal(): () => void {
         historyIndex++
         input.value = history[historyIndex]
       } else {
+        // Past the newest command: empty the input.
         historyIndex = history.length
         input.value = ''
       }
@@ -550,10 +680,12 @@ export function initTerminal(): () => void {
 
   // =====================================================
   // EXPAND / RESTORE / CLOSE
+  // Expand is desktop only (the button is hidden on mobile).
   // =====================================================
 
   expandButton.addEventListener('click', () => {
     if (!expanded) {
+      // Remember the current size and position.
       const rect = terminal.getBoundingClientRect()
 
       previousBounds = {
@@ -565,6 +697,7 @@ export function initTerminal(): () => void {
 
       terminal.classList.add('expanded')
 
+      // Clear inline styles so the `.expanded` CSS can apply.
       terminal.style.left = ''
       terminal.style.top = ''
       terminal.style.right = ''
@@ -581,6 +714,7 @@ export function initTerminal(): () => void {
     } else {
       terminal.classList.remove('expanded')
 
+      // Restore the saved size and position.
       if (previousBounds) {
         terminal.style.left = `${previousBounds.left}px`
         terminal.style.top = `${previousBounds.top}px`
@@ -609,14 +743,20 @@ export function initTerminal(): () => void {
   launcher.addEventListener('click', openTerminal)
 
   // =====================================================
-  // HIDE TERMINAL WHEN SCROLLING DOWN
-  // ONLY IF IT HAS NEVER BEEN DRAGGED
+  // SCROLL BEHAVIOR
+  // Mobile: visible only at the top of the page.
+  // Desktop: hides on scroll down, only if never dragged.
   // =====================================================
 
   let lastScrollY = window.scrollY
 
- 
   function handleScroll(): void {
+    // Mobile has its own rule, so skip the desktop logic.
+    if (mobileQuery.matches) {
+      syncMobile()
+      return
+    }
+
     const currentScrollY = window.scrollY
     const scrollingDown = currentScrollY > lastScrollY
 
@@ -641,22 +781,26 @@ export function initTerminal(): () => void {
     lastScrollY = currentScrollY
   }
 
-
+  // `passive` keeps scrolling smooth.
   window.addEventListener('scroll', handleScroll, { passive: true })
 
   // =====================================================
-  // DRAGGING
+  // DRAGGING (desktop only)
   // =====================================================
 
+  // Where the pointer and terminal were when the drag began.
   let startX = 0
   let startY = 0
 
   let initialLeft = 0
   let initialTop = 0
 
+  // Start dragging from the header.
   header.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || expanded) return
+    // Left button only; not while maximized or on mobile.
+    if (event.button !== 0 || expanded || mobileQuery.matches) return
 
+    // Clicking a header button is not a drag.
     if ((event.target as HTMLElement).closest('button')) {
       return
     }
@@ -671,6 +815,7 @@ export function initTerminal(): () => void {
     initialLeft = rect.left
     initialTop = rect.top
 
+    // Switch to pixel positioning so it doesn't jump.
     terminal.style.left = `${rect.left}px`
     terminal.style.top = `${rect.top}px`
 
@@ -678,20 +823,23 @@ export function initTerminal(): () => void {
     terminal.style.bottom = 'auto'
     terminal.style.transform = 'none'
 
+    // Keep receiving events even if the pointer leaves the header.
     header.setPointerCapture(event.pointerId)
   })
 
+  // Move the terminal with the pointer.
   header.addEventListener('pointermove', (event) => {
     if (!dragging) return
 
     const deltaX = event.clientX - startX
     const deltaY = event.clientY - startY
 
-    // Remember if the terminal has ever been dragged.
+    // Remember if the terminal has ever been dragged (over 3px).
     if (Math.abs(deltaX) > 3 || Math.abs(deltaY) > 3) {
       hasBeenDragged = true
     }
 
+    // Furthest it can go while staying on screen.
     const maxLeft = Math.max(
       0,
       window.innerWidth - terminal.offsetWidth
@@ -702,6 +850,7 @@ export function initTerminal(): () => void {
       window.innerHeight - terminal.offsetHeight
     )
 
+    // Clamp between 0 and the maximum.
     const left = Math.max(
       0,
       Math.min(
@@ -726,22 +875,26 @@ export function initTerminal(): () => void {
     dragging = false
   }
 
+  // Every way a drag can end.
   header.addEventListener('pointerup', stopDragging)
   header.addEventListener('pointercancel', stopDragging)
   header.addEventListener('lostpointercapture', stopDragging)
 
   // =====================================================
   // RESPONSIVE WINDOW POSITION
+  // Keeps the desktop terminal on screen after a resize.
   // =====================================================
 
   function handleResize(): void {
     if (
+      mobileQuery.matches || // CSS handles mobile
       expanded ||
       terminal.classList.contains('terminal-hidden')
     ) {
       return
     }
 
+    // Nothing to adjust if it was never positioned by script.
     if (
       terminal.style.left === '' ||
       terminal.style.left === '50%'
@@ -783,15 +936,28 @@ export function initTerminal(): () => void {
 
   updatePrompt()
 
+  // Welcome message.
   print('Hello I\'m Andrew.')
   print('')
   print('Type "help" to see available commands.')
   print('')
 
-  input.focus()
+  // Watch for switching between mobile and desktop.
+  mobileQuery.addEventListener('change', handleBreakpoint)
 
+  // Mobile: show aboutme.txt and apply the scroll rule.
+  // Desktop: focus the input.
+  if (mobileQuery.matches) {
+    showMobileView()
+    syncMobile()
+  } else {
+    input.focus()
+  }
+
+  // Retry focus shortly after load (desktop only).
   const openTimeout = window.setTimeout(() => {
     if (
+      !mobileQuery.matches &&
       terminal.isConnected &&
       !terminal.classList.contains('terminal-hidden')
     ) {
@@ -801,6 +967,7 @@ export function initTerminal(): () => void {
 
   // =====================================================
   // CLEANUP
+  // Removes timers, listeners and elements.
   // =====================================================
 
   return () => {
@@ -808,6 +975,7 @@ export function initTerminal(): () => void {
 
     window.removeEventListener('resize', handleResize)
     window.removeEventListener('scroll', handleScroll)
+    mobileQuery.removeEventListener('change', handleBreakpoint)
 
     terminal.remove()
     launcher.remove()

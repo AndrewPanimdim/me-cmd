@@ -23,3 +23,14 @@
   background-size: contain;
 
 }
+
+
+
+
+@media (max-width: 650px) {
+  
+  #cursertrack{
+    display:none;
+  }
+
+}

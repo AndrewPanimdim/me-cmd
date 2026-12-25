@@ -297,26 +297,25 @@
    RESPONSIVE
    ===================================================== */
 
-@media (max-width: 600px) {
+@media (max-width: 1024px) {
   #portfolio-terminal {
-    width: calc(100vw - 20px);
-    height: 320px;
-    display: none;
+    top: 50vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(520px, calc(100vw - 20px));
+    height: min(320px, calc(50svh - 12px)); /* stays on screen */
   }
 
-  #portfolio-terminal.expanded {
-    top: 8px;
-    left: 8px;
-
-    width: calc(100vw - 16px);
-    height: calc(100dvh - 16px);
-    display: none;
+  #portfolio-terminal.terminal-hidden .terminal-input {
+    pointer-events: none; /* no tapping the invisible input */
   }
 
-  .terminal-launcher {
-    top: 16px;
-    display: none;
-  }
+  .terminal-header { cursor: default; }
+  .terminal-body { overscroll-behavior: contain; }
+  .terminal-input { font-size: 16px; } /* prevents iOS zoom */
+
+  .terminal-expand,
+  .terminal-launcher { display: none; }
 }
 
 

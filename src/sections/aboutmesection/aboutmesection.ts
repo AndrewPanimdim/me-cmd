@@ -18,7 +18,7 @@ export function initAboutMeSection(): void {
       </h1>
 
       ${createParallaxImage({
-        src: 'presentation-3.jpg',
+        src: '../presentation-3.jpg',
         alt: 'About me image',
         className: 'aboutme-image',
         speed: 0.55
