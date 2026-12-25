@@ -28,7 +28,8 @@ export function createParallaxImage({
         class="parallax__image"
         src="${src}"
         alt="${alt}"
-        loading="lazy"
+        loading="eager"
+        decoding="async"
       >
     </div>
   `
@@ -38,11 +39,6 @@ export function initParallax(root: ParentNode = document): void {
   const elements = root.querySelectorAll<HTMLElement>('[data-parallax]')
 
   if (!elements.length) return
-
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-  const LERP = 0.08
-  const THRESHOLD = 0.1
 
   const items: ParallaxItem[] = []
 
@@ -64,6 +60,13 @@ export function initParallax(root: ParentNode = document): void {
 
   if (!items.length) return
 
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return
+  }
+
+  const LERP = 0.08
+  const THRESHOLD = 0.1
+
   let ticking = false
   let initialized = false
 
@@ -72,13 +75,17 @@ export function initParallax(root: ParentNode = document): void {
 
     items.forEach((item) => {
       const rect = item.container.getBoundingClientRect()
+
       const center = rect.top + rect.height / 2
 
-      const displacement =
-        (center - viewportHeight / 2) /
-        ((viewportHeight + rect.height) / 2)
-
-      const progress = Math.max(-1, Math.min(1, displacement))
+      const progress = Math.max(
+        -1,
+        Math.min(
+          1,
+          (center - viewportHeight / 2) /
+          ((viewportHeight + rect.height) / 2)
+        )
+      )
 
       item.target = -progress * rect.height * item.speed
 
@@ -129,4 +136,9 @@ export function initParallax(root: ParentNode = document): void {
   window.addEventListener('resize', requestUpdate)
 
   updateTargets()
+
+  // Recalculate after images load
+  items.forEach(({ image }) => {
+    image.addEventListener('load', requestUpdate, { once: true })
+  })
 }

@@ -3,15 +3,13 @@ import './aboutmesection.css'
 
 import {
   createParallaxImage,
-  initParallax,
+  initParallax
 } from '../parallax/parallax'
 
 export function initAboutMeSection(): void {
   const root = document.querySelector<HTMLElement>('#aboutmesection')
 
-  if (!root) {
-    throw new Error('Missing #aboutmesection element')
-  }
+  if (!root) throw new Error('Missing #aboutmesection element')
 
   root.innerHTML = `
     <div class="aboutme-container">
@@ -22,10 +20,10 @@ export function initAboutMeSection(): void {
       </h1>
 
       ${createParallaxImage({
-        src: '../presentation-3.jpg',
+        src: `${import.meta.env.BASE_URL}presentation-3.jpg`,
         alt: 'About me image',
         className: 'aboutme-image',
-        speed: 0.55,
+        speed: 0.55
       })}
 
       <p>
