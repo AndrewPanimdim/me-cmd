@@ -1,6 +1,8 @@
+@import '../transitions/css/transition.css';
+
 #aboutmesection{
     position: absolute;
-    top: 100vh;
+    top: 75vh;
     width: 100vw;
     height: 100vh;
     display: flex;
@@ -55,6 +57,10 @@
   
   border-radius: 50px;
 }
+
+
+
+
 
 
 

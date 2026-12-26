@@ -3,7 +3,7 @@
   top: 30vh;
   left: clamp(10px, 1vw, 120px);
   right: clamp(10px, 7vw, 120px);
-  font-size: clamp(3rem, 5.5vw, 10.7rem);
+  font-size: clamp(5rem, 5.5vw, 10.7rem);
   font-family: "Bungee", sans-serif;
   color: rgb(255, 255, 255);
 
@@ -129,7 +129,7 @@
     right: 20px;
     width: auto;
     text-align: center;
-    font-size: clamp(1.8rem, 9vw, 6rem);
+    font-size: clamp(2.5rem, 9vw, 6rem);
   }
 
   #aboutme {

@@ -1,10 +1,12 @@
-
 import './aboutmesection.css'
 
 import {
   createParallaxImage,
   initParallax
 } from '../parallax/parallax'
+
+import { initSlideLeft } from '../transitions/slideleft'
+import { initSlideUp } from '../transitions/slideup'
 
 export function initAboutMeSection(): void {
   const root = document.querySelector<HTMLElement>('#aboutmesection')
@@ -14,7 +16,7 @@ export function initAboutMeSection(): void {
   root.innerHTML = `
     <div class="aboutme-container">
 
-      <h1>
+      <h1 class="slide-left">
         Hello <br>
         I'm Andrew
       </h1>
@@ -26,7 +28,7 @@ export function initAboutMeSection(): void {
         speed: 0.55
       })}
 
-      <p>
+      <p class="slide-up">
         I am currently a second year BS Computer Science
         major in Cybersecurity and Forensics student.
       </p>
@@ -35,4 +37,7 @@ export function initAboutMeSection(): void {
   `
 
   initParallax(root)
+
+  initSlideLeft(root)
+  initSlideUp(root)
 }

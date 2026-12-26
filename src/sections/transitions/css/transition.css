@@ -1,0 +1,25 @@
+/* Initial state */
+.slide-left,
+.slide-up {
+  opacity: 0;
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+
+/* Slide from left */
+.slide-left {
+  transform: translateX(-60px);
+}
+
+/* Slide from bottom */
+.slide-up {
+  transform: translateY(40px);
+}
+
+/* Visible state */
+.slide-left.is-visible,
+.slide-up.is-visible {
+  opacity: 1;
+  transform: translate(0, 0);
+}
