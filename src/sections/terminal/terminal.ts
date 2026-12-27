@@ -452,7 +452,7 @@ export function initTerminal(): () => void {
     previousBounds = null
 
     // Desktop position (inline styles override the CSS).
-    terminal.style.left = '75%'
+    terminal.style.left = '80%'
     terminal.style.top = '20%'
     terminal.style.right = 'auto'
     terminal.style.bottom = 'auto'
@@ -1052,7 +1052,7 @@ export function initTerminal(): () => void {
       terminal.classList.remove('terminal-hidden')
       input.focus()
     }
-  }, 2500)
+  }, 3500)
 
   // =====================================================
   // CLEANUP

@@ -14,7 +14,7 @@ export function initSlideUp(
       })
     },
     {
-      threshold: 0.15
+      threshold: 0.07
     }
   )
 

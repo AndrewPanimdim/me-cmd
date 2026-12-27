@@ -6,7 +6,7 @@ import {
 } from '../parallax/parallax'
 
 import { initSlideLeft } from '../transitions/slideleft'
-import { initSlideUp } from '../transitions/slideup'
+import { initSlideUp } from '../transitions/slideup.ts'
 
 export function initAboutMeSection(): void {
   const root = document.querySelector<HTMLElement>('#aboutmesection')
@@ -30,7 +30,7 @@ export function initAboutMeSection(): void {
 
       <p class="slide-up">
        
-        A curious creator and computer science student in Makati, I love building and learning math and softwares.
+        A creative developer and computer science student in Makati, I love building and learning math and software.
 
       </p>
 

@@ -1,6 +1,7 @@
 /* Initial state */
 .slide-left,
-.slide-up {
+.slide-up,
+.slide-right {
   opacity: 0;
   transition:
     opacity 0.8s ease,
@@ -17,9 +18,14 @@
   transform: translateY(50px);
 }
 
+.slide-right {
+  transform: translateX(60px);
+}
+
 /* Visible state */
 .slide-left.is-visible,
-.slide-up.is-visible {
+.slide-up.is-visible,
+.slide-right.is-visible {
   opacity: 1;
   transform: translate(0, 0);
 }

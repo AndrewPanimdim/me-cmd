@@ -5,7 +5,7 @@ const GITHUB_REPO = 'andrewpanimdim'
 
 const TOP_ZONE = 10
 const STAR_REFRESH_INTERVAL = 30 * 60 * 1000
-const INITIAL_DELAY = 2900
+const INITIAL_DELAY = 3200
 
 export function initGithubBadge(): () => void {
   const badge = document.createElement('a')
