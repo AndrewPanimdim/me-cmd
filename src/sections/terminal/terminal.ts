@@ -242,6 +242,18 @@ export function initTerminal(): () => void {
   // Tracks whether the terminal has ever been dragged.
   let hasBeenDragged = false
 
+  // Throw momentum (velocity is in px per millisecond).
+  let velocityX = 0
+  let velocityY = 0
+  let lastX = 0
+  let lastY = 0
+  let lastTime = 0
+  let momentumFrame = 0
+
+  function stopMomentum(): void {
+    cancelAnimationFrame(momentumFrame)
+  }
+
   // Size and position before maximizing, used to restore.
   let previousBounds: {
     left: number
@@ -293,7 +305,7 @@ export function initTerminal(): () => void {
 
   launcher.type = 'button'
   launcher.className = 'terminal-launcher'
-  launcher.textContent = '>_ Terminal'
+  launcher.textContent = '>_'
   launcher.setAttribute('aria-label', 'Open terminal')
   launcher.hidden = true
 
@@ -432,6 +444,8 @@ export function initTerminal(): () => void {
 
   // Un-maximizes and puts the terminal back in its default spot.
   function resetPosition(): void {
+    stopMomentum()
+
     terminal.classList.remove('expanded')
 
     expanded = false
@@ -689,6 +703,8 @@ export function initTerminal(): () => void {
   // =====================================================
 
   expandButton.addEventListener('click', () => {
+    stopMomentum()
+
     if (!expanded) {
       // Remember the current size and position.
       const rect = terminal.getBoundingClientRect()
@@ -834,6 +850,13 @@ export function initTerminal(): () => void {
     terminal.style.bottom = 'auto'
     terminal.style.transform = 'none'
 
+    stopMomentum() // lets you "catch" a gliding terminal
+    velocityX = 0
+    velocityY = 0
+    lastX = event.clientX
+    lastY = event.clientY
+    lastTime = event.timeStamp
+
     // Keep receiving events even if the pointer leaves the header.
     header.setPointerCapture(event.pointerId)
   })
@@ -841,6 +864,17 @@ export function initTerminal(): () => void {
   // Move the terminal with the pointer.
   header.addEventListener('pointermove', (event) => {
     if (!dragging) return
+
+    const elapsed = event.timeStamp - lastTime
+
+    if (elapsed > 0) {
+      // Weighted toward the newest movement to smooth out jitter.
+      velocityX = 0.8 * ((event.clientX - lastX) / elapsed) + 0.2 * velocityX
+      velocityY = 0.8 * ((event.clientY - lastY) / elapsed) + 0.2 * velocityY
+      lastX = event.clientX
+      lastY = event.clientY
+      lastTime = event.timeStamp
+    }
 
     const deltaX = event.clientX - startX
     const deltaY = event.clientY - startY
@@ -882,8 +916,54 @@ export function initTerminal(): () => void {
     terminal.style.top = `${top}px`
   })
 
-  function stopDragging(): void {
+  function stopDragging(event: PointerEvent): void {
+    if (!dragging) return
     dragging = false
+
+    // No throw if cancelled, held still before release, or moving slowly.
+    if (
+      event.type !== 'pointerup' ||
+      event.timeStamp - lastTime > 80 ||
+      Math.hypot(velocityX, velocityY) < 0.5
+    ) return
+
+    glide()
+  }
+
+  // Slides the terminal in the thrown direction and slows it to a stop.
+  function glide(): void {
+    const glideTime = 100 // higher = slides farther
+    const maxSpeed = 3 // caps very hard throws
+
+    let { left, top } = terminal.getBoundingClientRect()
+    let vx = Math.max(-maxSpeed, Math.min(maxSpeed, velocityX))
+    let vy = Math.max(-maxSpeed, Math.min(maxSpeed, velocityY))
+    let previous = performance.now()
+
+    function step(now: number): void {
+      const dt = Math.max(0, Math.min(32, now - previous))
+      previous = now
+
+      const maxLeft = Math.max(0, window.innerWidth - terminal.offsetWidth)
+      const maxTop = Math.max(0, window.innerHeight - terminal.offsetHeight)
+
+      left = Math.max(0, Math.min(maxLeft, left + vx * dt))
+      top = Math.max(0, Math.min(maxTop, top + vy * dt))
+
+      terminal.style.left = `${left}px`
+      terminal.style.top = `${top}px`
+
+      // Friction, consistent across screen refresh rates.
+      const friction = Math.exp(-dt / glideTime)
+      vx *= friction
+      vy *= friction
+
+      if (Math.hypot(vx, vy) > 0.02) {
+        momentumFrame = requestAnimationFrame(step)
+      }
+    }
+
+    momentumFrame = requestAnimationFrame(step)
   }
 
   // Every way a drag can end.
@@ -948,10 +1028,10 @@ export function initTerminal(): () => void {
   updatePrompt()
 
   // Welcome message.
-  print('Hello I\'m Andrew.')
-  print('')
-  print('Type "help" to see available commands.')
-  print('')
+  //print('Hello I\'m Andrew.')
+  //print('')
+  //print('Type "help" to see available commands.')
+  //print('')
 
   // Watch for switching between mobile and desktop.
   mobileQuery.addEventListener('change', handleBreakpoint)
@@ -980,6 +1060,7 @@ export function initTerminal(): () => void {
   // =====================================================
 
   return () => {
+    stopMomentum()
     window.clearTimeout(openTimeout)
 
     window.removeEventListener('resize', handleResize)

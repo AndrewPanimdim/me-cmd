@@ -29,8 +29,9 @@ export function initAboutMeSection(): void {
       })}
 
       <p class="slide-up">
-        I am currently a second year BS Computer Science
-        major in Cybersecurity and Forensics student.
+       
+        A curious creator and computer science student in Makati, I love building and learning math and softwares.
+
       </p>
 
     </div>

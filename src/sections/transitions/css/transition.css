@@ -14,7 +14,7 @@
 
 /* Slide from bottom */
 .slide-up {
-  transform: translateY(40px);
+  transform: translateY(50px);
 }
 
 /* Visible state */

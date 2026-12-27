@@ -1,10 +1,11 @@
-
 import './githubbadge.css'
+
 const GITHUB_USER = 'AndrewPanimdim'
 const GITHUB_REPO = 'andrewpanimdim'
 
 const TOP_ZONE = 10
 const STAR_REFRESH_INTERVAL = 30 * 60 * 1000
+const INITIAL_DELAY = 2900
 
 export function initGithubBadge(): () => void {
   const badge = document.createElement('a')
@@ -47,6 +48,12 @@ export function initGithubBadge(): () => void {
   `
 
   document.body.append(badge)
+
+  // ---- INITIAL DISPLAY DELAY ----
+
+  const initialDelay = window.setTimeout(() => {
+    sync()
+  }, INITIAL_DELAY)
 
   // ---- LIVE GITHUB STAR COUNT ----
 
@@ -159,13 +166,12 @@ export function initGithubBadge(): () => void {
   window.addEventListener('scroll', sync, { passive: true })
   window.addEventListener('resize', updateBadgeColor)
 
-  let frame = requestAnimationFrame(sync)
-
-  updateBadgeColor()
+  let frame = requestAnimationFrame(updateBadgeColor)
 
   // ---- CLEANUP ----
 
   return () => {
+    clearTimeout(initialDelay)
     cancelAnimationFrame(frame)
     window.removeEventListener('scroll', sync)
     window.removeEventListener('resize', updateBadgeColor)

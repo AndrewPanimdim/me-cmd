@@ -8,7 +8,7 @@
   color: rgb(255, 255, 255);
 
   opacity: 0;
-  transform: translateY(-30px);
+  transform: translateX(50px);
   transition:
     opacity 0.5s ease,
     transform 0.5s ease;
@@ -70,6 +70,7 @@
   font-size: clamp(0.9rem, 0.7vw, 1.8rem);
   color: #767575;
   animation: slidetotop 1s ease-in-out;
+  display: none;
 }
 
 #aboutme.slide-out {

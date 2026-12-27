@@ -59,6 +59,7 @@ body {
   background-color: #000000;
   color: #fffcfc;
   padding: clamp(16px, 4vw, 48px);
+  
 }
 
 main {

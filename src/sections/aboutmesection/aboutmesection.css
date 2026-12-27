@@ -28,14 +28,16 @@
     position: absolute;
     left: 10vw;
     text-align: left;
-    font-size: clamp(2.4rem, 4.5vw, 10.7rem);
+    font-size: clamp(5.7rem, 4.5vw, 10.7rem);
     z-index: 3;
 }
 
 #aboutmesection p{
     position: relative;
     top: 20vh;
+    font-size: 1.5rem;
 
+    
 }
 
 
@@ -87,12 +89,15 @@
 
   #aboutmesection h1{
     left: 1vw;
-    top: 35vh;
+    top: 60vh;
+    font-size: 3rem;
+
   }
 
   #aboutmesection p{
       position: relative;
       top: 10vh;
+      font-size: 1.8rem;
 
 
   }
