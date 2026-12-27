@@ -4,7 +4,9 @@
   left: clamp(10px, 1vw, 120px);
   right: clamp(10px, 7vw, 120px);
   font-size: clamp(5rem, 5.5vw, 10.7rem);
-  font-family: "Bungee", sans-serif;
+  
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
   color: rgb(255, 255, 255);
 
   opacity: 0;

@@ -1,0 +1,45 @@
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@600&display=swap');
+
+html.intro-lock,
+html.intro-lock body { overflow: hidden; }
+html.intro-hide body > *:not(#intro):not(.intro-slide):not(#cursertrack) { visibility: hidden; }
+
+/* keep the cursor above the intro and the sliding page */
+html #cursertrack { z-index: 100001; }
+
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+    background: #fff;   /* white intro */
+  color: #000;        /* black text */
+}
+
+.intro-name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .3em;
+  font-size: clamp(2rem, 7vw, 5rem);
+  visibility: hidden;
+}
+#intro.ready .intro-name { visibility: visible; }
+.intro-first { font-family: Poppins, sans-serif; font-weight: 700; font-style: italic; }
+.intro-last  { font-family: Poppins, sans-serif; font-weight: 730; }
+.intro-first,
+.intro-last span { display: inline-block; }
+
+/* the website while it slides down over the intro */
+#app.intro-slide {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  overflow: hidden;
+  padding: clamp(16px, 4vw, 48px); /* same as body, so nothing jumps */
+  background: #000;
+}
+/* hold CSS animations until the slide is done */
+#app.intro-slide * { animation-play-state: paused !important; }
