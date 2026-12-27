@@ -35,11 +35,11 @@
 
 #aboutmesection p{
     position: relative;
-    top: 20vh;
     font-size: 1.4rem;
     width: 40vw;
     text-align: left;
-    top: 0vh;
+    top: 15vh;
+    left: 0vw;
 
     
 }
@@ -100,7 +100,7 @@
 
   #aboutmesection p{
       position: relative;
-      top: 0vh;
+      top: 10vh;
       font-size: 1rem;
       width: 80vw;
       left: 5vw;
