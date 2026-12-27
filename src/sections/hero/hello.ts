@@ -2,7 +2,7 @@
 import { scrambleText } from 'andrewpanimdim'
 
 const SCRAMBLE_TO = 'Meet Andrew.'
-const SCRAMBLE_DELAY = 1500
+const SCRAMBLE_DELAY = 2000
 const TOP_ZONE = 10
 const BOTTOM_MARGIN = '30%'
 

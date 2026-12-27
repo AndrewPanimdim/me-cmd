@@ -1052,7 +1052,7 @@ export function initTerminal(): () => void {
       terminal.classList.remove('terminal-hidden')
       input.focus()
     }
-  }, 3500)
+  }, 4700)
 
   // =====================================================
   // CLEANUP
